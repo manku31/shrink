@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireUserWith } from "@/lib/dal";
 import { getOrigin } from "@/lib/origin";
 import { searchLinks } from "@/lib/stats";
@@ -8,6 +7,7 @@ import { UserShell } from "../../components/user-shell";
 import { NewLinkButton } from "../../components/new-link-button";
 import { LinksTable } from "../../components/links-table";
 import { LinksToolbar } from "../../components/links-toolbar";
+import { Pagination } from "../../components/pagination";
 
 export const instant = false;
 
@@ -68,17 +68,7 @@ export default async function LinksPage({ searchParams }: PageProps<"/dashboard/
           <LinksTable rows={rows} host={host} proto={proto} detailHref={(id) => `/dashboard/links/${id}`} editable />
         )}
 
-        {pages > 1 && (
-          <nav aria-label="Pagination" className="flex items-center justify-between gap-3 text-sm">
-            {current > 1 ? (
-              <Link href={pageHref(current - 1)} className="rounded-lg border border-zinc-300 px-4 py-2.5 font-medium transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">← Previous</Link>
-            ) : <span />}
-            <span className="text-zinc-600 dark:text-zinc-400">Page {current} of {pages}</span>
-            {current < pages ? (
-              <Link href={pageHref(current + 1)} className="rounded-lg border border-zinc-300 px-4 py-2.5 font-medium transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">Next →</Link>
-            ) : <span />}
-          </nav>
-        )}
+        <Pagination page={current} pages={pages} href={pageHref} />
       </div>
     </UserShell>
   );

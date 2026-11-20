@@ -3,14 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const items = [
-  { href: "/dashboard", label: "Overview", exact: true, icon: "M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" },
-  { href: "/dashboard/links", label: "Links", exact: false, icon: "M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1 1M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1-1" },
-];
+const overview = { label: "Overview", exact: true, icon: "M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" };
+const links = { label: "Links", exact: false, icon: "M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1 1M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1-1" };
+const users = { label: "Users", exact: false, icon: "M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" };
+
+const ITEMS = {
+  user: [{ href: "/dashboard", ...overview }, { href: "/dashboard/links", ...links }],
+  admin: [{ href: "/admin", ...overview }, { href: "/admin/users", ...users }, { href: "/admin/links", ...links }],
+};
 
 /** variant "side": vertical sidebar list (md+). variant "tabs": bottom tab bar (phones). */
-export function NavLinks({ variant }: { variant: "side" | "tabs" }) {
+export function NavLinks({ variant, scope = "user" }: { variant: "side" | "tabs"; scope?: "user" | "admin" }) {
   const pathname = usePathname();
+  const items = ITEMS[scope];
   return (
     <>
       {items.map((it) => {

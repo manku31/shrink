@@ -70,6 +70,7 @@ export async function createLink(
       revalidatePath("/dashboard");
       revalidatePath("/dashboard/links");
       revalidatePath("/admin");
+      revalidatePath("/admin/links");
       return { success: true, slug };
     } catch (err) {
       if (uniqueViolation(err)) {
@@ -125,6 +126,7 @@ export async function deleteLink(formData: FormData) {
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/links");
   revalidatePath("/admin");
+  revalidatePath("/admin/links");
   // Only ever redirect to a known internal path.
   if (formData.get("redirectTo") === "/dashboard/links")
     redirect("/dashboard/links");
@@ -196,5 +198,6 @@ export async function updateLink(
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/links");
   revalidatePath("/admin");
+  revalidatePath("/admin/links");
   return { success: true, slug: alias, values };
 }

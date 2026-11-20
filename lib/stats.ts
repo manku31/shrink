@@ -5,8 +5,8 @@ import { LINKS_PAGE_SIZE, type LinkFilter, type LinkSort } from "./link-options"
 
 export type DayPoint = { date: string; clicks: number };
 
-const DAY_MS = 86_400_000;
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+export const DAY_MS = 86_400_000;
+export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /** The last `days` calendar days (UTC), oldest first, ending today. */
 function dayRange(days: number): string[] {
@@ -14,9 +14,9 @@ function dayRange(days: number): string[] {
   return Array.from({ length: days }, (_, i) => isoDay(new Date(today - (days - 1 - i) * DAY_MS)));
 }
 
-type DayRow = { day: string; n: number };
+export type DayRow = { day: string; n: number };
 
-function fillDays(rows: DayRow[], days: number): DayPoint[] {
+export function fillDays(rows: DayRow[], days: number): DayPoint[] {
   const byDay = new Map(rows.map((r) => [r.day, r.n]));
   return dayRange(days).map((date) => ({ date, clicks: byDay.get(date) ?? 0 }));
 }
@@ -84,7 +84,7 @@ export async function getLinkDetail(userId: string, linkId: string, days = 30) {
 }
 
 /** Escape LIKE wildcards so user input is matched literally. */
-const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+export const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 // Fixed list of ORDER BY clauses (never built from user input).
 const ORDER_BY: Record<LinkSort, Prisma.Sql> = {

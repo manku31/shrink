@@ -27,4 +27,6 @@ export async function deactivateUser(formData: FormData) {
     }
   }
   revalidatePath("/admin");
+  revalidatePath("/admin/users");
+  revalidatePath("/admin/links");
 }

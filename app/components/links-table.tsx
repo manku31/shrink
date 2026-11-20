@@ -123,25 +123,26 @@ export function LinksTable({
       {/* Tablet / desktop: table */}
       <div className="hidden overflow-x-auto rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 md:block">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 text-xs uppercase text-zinc-500 dark:border-zinc-800">
+          <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/40">
             <tr>
-              <th className="px-4 py-3 font-medium">Name</th>
-              <th className="px-4 py-3 font-medium">Link</th>
-              {showOwner && <th className="px-4 py-3 font-medium">Owner</th>}
-              <th className="px-4 py-3 font-medium">Clicks</th>
-              <th className="px-4 py-3 font-medium">Created</th>
-              <th className="px-4 py-3 text-right font-medium">Actions</th>
+              <th scope="col" className="px-4 py-3 font-medium">Name</th>
+              <th scope="col" className="px-4 py-3 font-medium">Link</th>
+              {showOwner && <th scope="col" className="px-4 py-3 font-medium">Destination</th>}
+              {showOwner && <th scope="col" className="px-4 py-3 font-medium">Owner</th>}
+              <th scope="col" className="px-4 py-3 text-right font-medium">Clicks</th>
+              <th scope="col" className="px-4 py-3 font-medium">Created</th>
+              <th scope="col" className="px-4 py-3 text-right font-medium">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {rows.map((r) => {
               const short = `${proto}://${host}/${r.slug}`;
               return (
-                <tr key={r.id}>
+                <tr key={r.id} className="transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
                   <td className="max-w-[14rem] px-4 py-3">
                     <NameModal r={r} host={host} short={short} detailHref={detailHref} editable={editable} />
                   </td>
-                  <td className="px-4 py-3 font-medium">
+                  <td className="whitespace-nowrap px-4 py-3 font-medium">
                     {detailHref ? (
                       <Link href={detailHref(r.id)} className="text-indigo-600 hover:underline dark:text-indigo-400">
                         {host}/{r.slug}
@@ -152,8 +153,15 @@ export function LinksTable({
                       </a>
                     )}
                   </td>
-                  {showOwner && <td className="px-4 py-3">{r.owner}</td>}
-                  <td className="px-4 py-3 tabular-nums">{r.clicks}</td>
+                  {showOwner && (
+                    <td className="max-w-[16rem] px-4 py-3">
+                      <a href={r.targetUrl} target="_blank" rel="noreferrer" title={r.targetUrl} className="block truncate text-zinc-600 hover:underline dark:text-zinc-400">
+                        {r.targetUrl}
+                      </a>
+                    </td>
+                  )}
+                  {showOwner && <td className="whitespace-nowrap px-4 py-3">{r.owner}</td>}
+                  <td className="px-4 py-3 text-right font-medium tabular-nums">{r.clicks}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-zinc-600 dark:text-zinc-400">{day(r.createdAt)}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1.5">
