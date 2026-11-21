@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { RESERVED_SLUGS, SLUG_RE } from "@/lib/links";
+import { publishClick } from "@/lib/kafka";
 
 type Target = { id: string; url: string } | null; // null = "no such link"
 
@@ -60,19 +61,29 @@ export async function GET(
   if (!target) return new NextResponse("Short link not found", { status: 404 });
 
   after(async () => {
-    try {
-      await prisma.link.update({
-        where: { id: target.id },
-        data: { clicks: { increment: 1 } },
-      });
+    const send = await publishClick({
+      eventId: crypto.randomUUID(),
+      linkId: target.id,
+      at: new Date().toISOString(),
+    });
 
-      await prisma.linkClick.create({
-        data: {
-          linkId: target.id,
-        },
-      });
-    } catch (err) {
-      console.error("Error in click log:", err);
+    if (!send) {
+      // Kafka is down: count directly, like before. The cron still notices any milestone.
+      try {
+        // update link click count
+        await prisma.link.update({
+          where: { id: target.id },
+          data: { clicks: { increment: 1 } },
+        });
+
+        await prisma.linkClick.create({
+          data: {
+            linkId: target.id,
+          },
+        });
+      } catch (err) {
+        console.error("Error in click log (Kafka down):", err);
+      }
     }
   });
 
